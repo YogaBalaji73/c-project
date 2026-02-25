@@ -1,0 +1,122 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+struct Password
+{
+  char value[50];
+  int length;
+  int upper;
+  int lower;
+  int digit;
+  int special;
+};
+
+void analyzePassword(struct Password *p)
+{
+  int i;
+  p->upper = p->lower = p->digit = p->special = 0;
+  p->length = strlen(p->value);
+
+  for (i = 0; p->value[i] != '\0'; i++)
+  {
+    if (isupper(p->value[i]))
+      p->upper++;
+    else if (islower(p->value[i]))
+      p->lower++;
+    else if (isdigit(p->value[i]))
+      p->digit++;
+    else
+      p->special++;
+  }
+}
+
+int checkStrength(struct Password p)
+{
+  int score = 0;
+
+  if (p.length >= 8)
+    score++;
+  if (p.upper > 0)
+    score++;
+  if (p.lower > 0)
+    score++;
+  if (p.digit > 0)
+    score++;
+  if (p.special > 0)
+    score++;
+
+  return score;
+}
+
+void displayResult(int strength)
+{
+  switch (strength)
+  {
+  case 1:
+  case 2:
+    printf("\nPassword Strength: WEAK ❌   \n");
+    break;
+
+  case 3:
+    printf("\nPassword Strength: MEDIUM  \n");
+    break;
+
+  case 4:
+  case 5:
+    printf("\nPassword Strength: STRONG ❌\n");
+    break;
+
+  default:
+    printf("\nInvalid password analysis.\n");
+  }
+}
+
+void showDetails(struct Password p)
+{
+  printf("\n--- Password Analysis Report ---\n");
+  printf("Length           : %d\n", p.length);
+  printf("Uppercase Letters: %d\n", p.upper);
+  printf("Lowercase Letters: %d\n", p.lower);
+  printf("Digits           : %d\n", p.digit);
+  printf("Special Symbols  : %d\n", p.special);
+}
+
+int main()
+{
+  struct Password pwd;
+  int choice, strength;
+
+  do
+  {
+    printf("\n==============================\n");
+    printf(" PASSWORD STRENGTH ANALYZER\n");
+    printf("==============================\n");
+    printf("1. Analyze Password\n");
+    printf("2. Exit\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    switch (choice)
+    {
+    case 1:
+      printf("\nEnter password: ");
+      scanf("%s", pwd.value);
+
+      analyzePassword(&pwd);
+      strength = checkStrength(pwd);
+
+      showDetails(pwd);
+      displayResult(strength);
+      break;
+
+    case 2:
+      printf("\nThank you for using the system.\n");
+      break;
+
+    default:
+      printf("\nInvalid choice! Try again.\n");
+    }
+  } while (choice != 2);
+  return 0;
+}
